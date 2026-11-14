@@ -84,57 +84,34 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 	getSettingDefinitions(): SettingDefinitionItem[] {
 		return [
 			{
-				name: t('Language'),
-				desc: t('Setting page language'),
-				render: (setting) => {
-					setting.addDropdown(dropdown => {
-						dropdown
-							.addOption('auto', t('Adapt to Obsidian setting (Auto)'))
-							.addOption('en', t('English'))
-							.addOption('zh-cn', t('Chinese (Simplified)'))
-							.setValue(this.plugin.settings.language || 'auto')
-							.onChange(async (value) => {
-								this.plugin.settings.language = value as ExternalLinksIconSettings['language'];
-								await this.plugin.saveSettings();
-								this.plugin.applyLanguage();
-								this.update();
-							});
-					});
-					this.ensureThemeListeners();
-					try { this.updatePreviewIcons(preferDarkThemeFromDocument()); } catch { /* ignore */ }
-					return () => this.disconnectThemeListeners();
-				},
-			},
-			{
-				name: t('Add new icon'),
-				desc: t('Add website or URL scheme icon. The icon name must be unique.'),
-				render: (setting) => {
-					const btnContainer = setting.controlEl.createDiv({ cls: 'add-buttons' });
-
-					const addWebsiteBtn = createEl('button');
-				addWebsiteBtn.textContent = t('Add website');
-				addWebsiteBtn.onclick = () => {
-					const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
-					modal.open();
-				};
-				btnContainer.appendChild(addWebsiteBtn);
-
-				const addSchemeBtn = createEl('button');
-				addSchemeBtn.textContent = t('Add URL scheme');
-				addSchemeBtn.onclick = () => {
-					const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
-					modal.open();
-				};
-					btnContainer.appendChild(addSchemeBtn);
-				},
-			},
-			{
-				type: 'page',
-				name: t('Appearance'),
+				type: 'group',
 				items: [
 					{
-						type: 'group',
-						heading: t('Link types'),
+						name: t('Language'),
+						desc: t('Setting page language'),
+						render: (setting) => {
+							setting.addDropdown(dropdown => {
+								dropdown
+									.addOption('auto', t('Adapt to Obsidian setting (Auto)'))
+									.addOption('en', t('English'))
+									.addOption('zh-cn', t('Chinese (Simplified)'))
+									.setValue(this.plugin.settings.language || 'auto')
+									.onChange(async (value) => {
+										this.plugin.settings.language = value as ExternalLinksIconSettings['language'];
+										await this.plugin.saveSettings();
+										this.plugin.applyLanguage();
+										this.update();
+									});
+							});
+							this.ensureThemeListeners();
+							try { this.updatePreviewIcons(preferDarkThemeFromDocument()); } catch { /* ignore */ }
+							return () => this.disconnectThemeListeners();
+						},
+					},
+					{
+						type: 'page',
+						name: t('Link types'),
+						desc: t('Choose which link types get icons.'),
 						items: [
 							{ name: t('Fancy url scheme'), desc: t('Enable icons for url schemes.'), control: { type: 'toggle', key: 'fancyUrlScheme' } },
 							{ name: t('Fancy web link'), desc: t('Enable icons for web page links.'), control: { type: 'toggle', key: 'fancyWebLink' } },
@@ -155,18 +132,13 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								},
 							},
 							{ name: t('Fancy advanced uri link'), desc: t('Enable icons for advanced uri links.'), control: { type: 'toggle', key: 'fancyAdvancedUriLink' } },
-						],
-					},
-					{
-						type: 'group',
-						heading: t('Display scope'),
-						items: [
 							{ name: t('Fancy property link'), desc: t('Enable icons for links in properties. Icons follow the other link settings.'), control: { type: 'toggle', key: 'fancyPropertyLink' } },
 						],
 					},
 					{
-						type: 'group',
-						heading: t('Icon style'),
+						type: 'page',
+						name: t('Appearance'),
+						desc: t('Icon position and image processing.'),
 						items: [
 							{
 								name: t('Icon position'),
@@ -197,67 +169,79 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 			},
 			{
 				type: 'group',
-				heading: t('Website'),
-				items: [this.buildBuiltinIconsItem('WEB', 'website-item')],
-			},
-			{
-				type: 'list',
-				emptyState: t('No custom website icons yet.'),
-				addItem: {
-					name: t('Add website'),
-					action: () => {
-						const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
-						modal.open();
+				heading: t('Icon management'),
+				items: [
+					{
+						type: 'page',
+						name: t('Website'),
+						desc: t('Manage built-in and custom website icons.'),
+						items: [
+							this.buildBuiltinIconsItem('WEB', 'website-item'),
+							{
+								type: 'list',
+								emptyState: t('No custom website icons yet.'),
+								addItem: {
+									name: t('Add website'),
+									action: () => {
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+										modal.open();
+									},
+								},
+								onReorder: async (oldIndex, newIndex) => {
+									await this.reorderIcons('url', oldIndex, newIndex);
+								},
+								onDelete: async (index) => {
+									await this.deleteIconByIndex('url', index);
+								},
+								items: this.getSortedCustomIcons('url').map((icon): SettingGroupItem => ({
+									name: getIconDisplayName(icon),
+									searchable: false,
+									render: (setting) => {
+										setting.setClass('icon-setting-item');
+										setting.nameEl.empty();
+										this.addIconPreview(setting, icon);
+										this.addEditButton(setting, icon);
+									},
+								})),
+							},
+						],
 					},
-				},
-				onReorder: async (oldIndex, newIndex) => {
-					await this.reorderIcons('url', oldIndex, newIndex);
-				},
-				onDelete: async (index) => {
-					await this.deleteIconByIndex('url', index);
-				},
-				items: this.getSortedCustomIcons('url').map((icon): SettingGroupItem => ({
-					name: getIconDisplayName(icon),
-					searchable: false,
-					render: (setting) => {
-						setting.setClass('icon-setting-item');
-						setting.nameEl.empty();
-						this.addIconPreview(setting, icon);
-						this.addEditButton(setting, icon);
+					{
+						type: 'page',
+						name: t('URL scheme'),
+						desc: t('Manage built-in and custom URL scheme icons.'),
+						items: [
+							this.buildBuiltinIconsItem('URL_SCHEME', 'scheme-item'),
+							{
+								type: 'list',
+								emptyState: t('No custom URL scheme icons yet.'),
+								addItem: {
+									name: t('Add URL scheme'),
+									action: () => {
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+										modal.open();
+									},
+								},
+								onReorder: async (oldIndex, newIndex) => {
+									await this.reorderIcons('scheme', oldIndex, newIndex);
+								},
+								onDelete: async (index) => {
+									await this.deleteIconByIndex('scheme', index);
+								},
+								items: this.getSortedCustomIcons('scheme').map((icon): SettingGroupItem => ({
+									name: getIconDisplayName(icon),
+									searchable: false,
+									render: (setting) => {
+										setting.setClass('icon-setting-item');
+										setting.nameEl.empty();
+										this.addIconPreview(setting, icon);
+										this.addEditButton(setting, icon);
+									},
+								})),
+							},
+						],
 					},
-				})),
-			},
-			{
-				type: 'group',
-				heading: t('URL scheme'),
-				items: [this.buildBuiltinIconsItem('URL_SCHEME', 'scheme-item')],
-			},
-			{
-				type: 'list',
-				emptyState: t('No custom URL scheme icons yet.'),
-				addItem: {
-					name: t('Add URL scheme'),
-					action: () => {
-						const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
-						modal.open();
-					},
-				},
-				onReorder: async (oldIndex, newIndex) => {
-					await this.reorderIcons('scheme', oldIndex, newIndex);
-				},
-				onDelete: async (index) => {
-					await this.deleteIconByIndex('scheme', index);
-				},
-				items: this.getSortedCustomIcons('scheme').map((icon): SettingGroupItem => ({
-					name: getIconDisplayName(icon),
-					searchable: false,
-					render: (setting) => {
-						setting.setClass('icon-setting-item');
-						setting.nameEl.empty();
-						this.addIconPreview(setting, icon);
-						this.addEditButton(setting, icon);
-					},
-				})),
+				],
 			},
 		];
 	}
@@ -265,13 +249,14 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 	private buildBuiltinIconsItem(categoryKey: keyof typeof ICON_CATEGORIES, itemCls: string): SettingGroupItem {
 		return {
 			name: t('Built-in icons'),
+			searchable: false,
 			render: (setting) => {
 				setting.settingEl.classList.add('builtin-list-row');
-				// update() will call render, so remove the old details element first to avoid duplicates
-				setting.settingEl.querySelector('details.builtin-list')?.remove();
-				const builtinsDetails = setting.settingEl.createEl('details', { cls: 'builtin-list' });
-				builtinsDetails.createEl('summary', { text: t('Built-in icons') });
-				const builtinRow = builtinsDetails.createDiv({ cls: 'builtin-row' });
+				// update() will call render, so remove the old grid first to avoid duplicates
+				setting.settingEl.querySelector('.builtin-caption')?.remove();
+				setting.settingEl.querySelector('.builtin-row')?.remove();
+				setting.settingEl.createDiv({ cls: 'builtin-caption', text: t('Built-in icons') });
+				const builtinRow = setting.settingEl.createDiv({ cls: 'builtin-row' });
 
 				(ICON_CATEGORIES[categoryKey] || []).forEach((key: string) => {
 					const icon = (DEFAULT_SETTINGS.icons || {})[key] || (this.plugin.settings.icons || {})[key];

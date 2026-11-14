@@ -481,7 +481,7 @@ body.theme-dark .external-links-icon-badge-dark {
 	cursor: default;
 }
 
-/* details styling for built-in lists */
+/* built-in icons row */
 .builtin-list-row {
 	flex-wrap: wrap;
 }
@@ -491,22 +491,13 @@ body.theme-dark .external-links-icon-badge-dark {
 .builtin-list-row > .setting-item-control {
 	display: none;
 }
-details.builtin-list {
+.builtin-caption {
 	flex-basis: 100%;
-}
-details.builtin-list summary {
-	cursor: pointer;
 	color: var(--text-muted);
 	font-size: 0.9em;
 }
 
 /* Built-in icons container */
-.builtin-list > div {
-	display: flex;
-	gap: 8px;
-	padding: 6px 0;
-}
-
 .builtin-row {
 	display: flex;
 	flex-wrap: wrap;
