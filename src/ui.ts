@@ -21,36 +21,6 @@ export class BuiltinIconsModal extends Modal {
 	}
 }
 
-export class ConfirmModal extends Modal {
-	private _message: string;
-	private _resolver: (value: boolean) => void = () => {};
-	private resolved = false;
-	public result: Promise<boolean>;
-
-	constructor(app: App, message: string) {
-		super(app);
-		this._message = message;
-		this.result = new Promise<boolean>((resolve) => { this._resolver = resolve; });
-	}
-
-	onOpen(): void {
-		const { contentEl } = this;
-		contentEl.empty();
-		contentEl.createDiv({ text: this._message });
-		const actions = contentEl.createDiv({ cls: 'external-links-icon-modal-actions' });
-		const cancelBtn = actions.createEl('button', { text: t('Cancel'), cls: 'external-links-icon-cancel-btn' });
-		const okBtn = actions.createEl('button', { text: t('Confirm'), cls: 'external-links-icon-add-btn' });
-		cancelBtn.onclick = () => { if (!this.resolved) { this.resolved = true; this._resolver(false); } this.close(); };
-		okBtn.onclick = () => { if (!this.resolved) { this.resolved = true; this._resolver(true); } this.close(); };
-	}
-
-	onClose(): void {
-		if (!this.resolved) { this.resolved = true; this._resolver(false); }
-		const { contentEl } = this;
-		contentEl.empty();
-	}
-}
-
 export interface NewIconData {
 	linkType: LinkType;
 	name: string;

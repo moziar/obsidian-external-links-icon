@@ -24,7 +24,6 @@ export default {
 	'Upload icon': '上传图标',
 	'Cancel': '取消',
 	'Add icon': '添加图标',
-	'Confirm': '确认',
 	'Name is required': '名称不能为空',
 	'Target is required': '目标不能为空',
 	'Please select a valid SVG file.': '请选择有效的 SVG 文件。',

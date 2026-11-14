@@ -409,16 +409,6 @@ body.theme-dark .external-links-icon-badge-dark {
 	border: 1px solid transparent;
 }
 
-.external-links-icon-cancel-btn {
-	background-color: var(--background-secondary);
-	color: var(--text-normal);
-	border-color: var(--divider-color);
-}
-
-.external-links-icon-cancel-btn:hover {
-	background-color: var(--background-modifier-hover);
-}
-
 .external-links-icon-add-btn {
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
@@ -430,32 +420,6 @@ body.theme-dark .external-links-icon-badge-dark {
 
 .external-links-icon-modal-actions button:active {
 	transform: translateY(1px);
-}
-
-/***
-设置页面按钮样式
-***/
-
-.add-buttons {
-	display: flex;
-	gap: 8px;
-	margin: 12px 0;
-}
-
-.add-buttons button {
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-	border: none;
-	padding: 6px 8px;
-	border-radius: 4px;
-	cursor: pointer;
-	font-size: 14px;
-	font-weight: 500;
-	transition: background-color 0.2s ease;
-}
-
-.add-buttons button:hover {
-	background: var(--interactive-accent-hover);
 }
 
 .svg-preview-container {

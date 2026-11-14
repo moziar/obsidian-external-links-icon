@@ -24,7 +24,6 @@ export default {
 	'Upload icon': 'Upload icon',
 	'Cancel': 'Cancel',
 	'Add icon': 'Add icon',
-	'Confirm': 'Confirm',
 	'Name is required': 'Name is required',
 	'Target is required': 'Target is required',
 	'Please select a valid SVG file.': 'Please select a valid SVG file.',
