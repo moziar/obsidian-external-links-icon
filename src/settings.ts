@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting, App, Notice } from 'obsidian';
+import { ConfirmationModal, PluginSettingTab, Setting, App, Notice } from 'obsidian';
 import type { SettingDefinitionItem, SettingGroupItem } from 'obsidian';
 import type ExternalLinksIcon from './main';
 import type { IconItem, LinkType, ExternalLinksIconSettings } from './types';
@@ -190,8 +190,8 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								onReorder: async (oldIndex, newIndex) => {
 									await this.reorderIcons('url', oldIndex, newIndex);
 								},
-								onDelete: async (index) => {
-									await this.deleteIconByIndex('url', index);
+								onDelete: (index) => {
+									this.confirmDelete('url', index);
 								},
 								items: this.getSortedCustomIcons('url').map((icon): SettingGroupItem => ({
 									name: getIconDisplayName(icon),
@@ -225,8 +225,8 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								onReorder: async (oldIndex, newIndex) => {
 									await this.reorderIcons('scheme', oldIndex, newIndex);
 								},
-								onDelete: async (index) => {
-									await this.deleteIconByIndex('scheme', index);
+								onDelete: (index) => {
+									this.confirmDelete('scheme', index);
 								},
 								items: this.getSortedCustomIcons('scheme').map((icon): SettingGroupItem => ({
 									name: getIconDisplayName(icon),
@@ -444,6 +444,24 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 					modal.open();
 				});
 		});
+	}
+
+	private confirmDelete(linkType: LinkType, index: number): void {
+		const icon = this.getSortedCustomIcons(linkType)[index];
+		if (!icon) return;
+		new ConfirmationModal(this.app)
+			.setTitle(t('Delete icon'))
+			.setContent(`${t('Are you sure you want to delete')} "${getIconDisplayName(icon)}"?`)
+			.addButton(btn => btn
+				.setButtonText(t('Delete'))
+				.setWarning()
+				// keep the handler non-async: a Promise return value is truthy
+				// and would prevent the modal from auto-closing
+				.onClick(() => {
+					void this.deleteIconByIndex(linkType, index);
+				}))
+			.addCancelButton(t('Cancel'))
+			.open();
 	}
 
 	private async deleteIconByIndex(linkType: LinkType, index: number): Promise<void> {

@@ -1,5 +1,8 @@
 export default {
 	'Add new icon': 'Add new icon',
+	'Delete icon': 'Delete icon',
+	'Are you sure you want to delete': 'Are you sure you want to delete',
+	'Delete': 'Delete',
 	'Website': 'Website',
 	'Manage built-in and custom website icons.': 'Manage built-in and custom website icons.',
 	'Built-in icons': 'Built-in icons',
