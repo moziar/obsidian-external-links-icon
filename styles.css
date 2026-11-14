@@ -481,28 +481,27 @@ body.theme-dark .external-links-icon-badge-dark {
 	cursor: default;
 }
 
-/* built-in icons row */
-.builtin-list-row {
-	flex-wrap: wrap;
-}
-.builtin-list-row > .setting-item-info {
-	display: none;
-}
-.builtin-list-row > .setting-item-control {
-	display: none;
-}
-.builtin-caption {
-	flex-basis: 100%;
-	color: var(--text-muted);
-	font-size: 0.9em;
-}
-
 /* Built-in icons container */
 .builtin-row {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 	padding: 6px 0;
+}
+
+/* Built-in icons popup */
+.modal.builtin-icons-modal {
+	width: 520px;
+	max-width: 90vw;
+}
+
+.modal.builtin-icons-modal .modal-content {
+	max-height: 70vh;
+	overflow-y: auto;
+}
+
+.modal.builtin-icons-modal .builtin-row {
+	padding: 4px 0;
 }
 
 .website-item, .scheme-item {

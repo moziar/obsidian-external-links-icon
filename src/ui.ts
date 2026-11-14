@@ -4,6 +4,23 @@ import { t } from './lang/helper';
 import { prepareSvgForSettings, removeBackground, fitSvgToContent } from './svg';
 import { encodeSvgData } from './utils';
 
+export class BuiltinIconsModal extends Modal {
+	private readonly title: string;
+	private readonly renderContent: (containerEl: HTMLElement) => void;
+
+	constructor(app: App, title: string, renderContent: (containerEl: HTMLElement) => void) {
+		super(app);
+		this.title = title;
+		this.renderContent = renderContent;
+	}
+
+	onOpen(): void {
+		this.titleEl.setText(this.title);
+		this.modalEl.addClass('builtin-icons-modal');
+		this.renderContent(this.contentEl);
+	}
+}
+
 export class ConfirmModal extends Modal {
 	private _message: string;
 	private _resolver: (value: boolean) => void = () => {};

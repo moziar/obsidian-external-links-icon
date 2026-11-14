@@ -6,6 +6,8 @@ export default {
 	'Website': 'Website',
 	'Manage built-in and custom website icons.': 'Manage built-in and custom website icons.',
 	'Built-in icons': 'Built-in icons',
+	'View the website icons shipped with the plugin.': 'View the website icons shipped with the plugin.',
+	'View the URL scheme icons shipped with the plugin.': 'View the URL scheme icons shipped with the plugin.',
 	'Custom': 'Custom',
 	'No custom website icons yet.': 'No custom website icons yet.',
 	'URL scheme': 'URL scheme',

@@ -6,6 +6,8 @@ export default {
 	'Website': '网站',
 	'Manage built-in and custom website icons.': '管理内置与自定义网站图标。',
 	'Built-in icons': '内置图标',
+	'View the website icons shipped with the plugin.': '查看插件预置的网站图标。',
+	'View the URL scheme icons shipped with the plugin.': '查看插件预置的 URL scheme 图标。',
 	'Custom': '自定义',
 	'No custom website icons yet.': '暂无自定义网站图标。',
 	'URL scheme': 'URL Scheme',

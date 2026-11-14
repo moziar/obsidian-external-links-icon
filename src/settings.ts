@@ -6,7 +6,7 @@ import { ICON_CATEGORIES, DEFAULT_SETTINGS } from './constants';
 import { t } from './lang/helper';
 import { preferDarkThemeFromDocument, prepareSvgForSettings, getSvgSourceForTheme } from './svg';
 import { clearIconCache } from './utils';
-import { EditIconModal, NewIconModal } from './ui';
+import { EditIconModal, NewIconModal, BuiltinIconsModal } from './ui';
 
 function getIconDisplayName(icon: IconItem): string {
 	const isBuiltin = Boolean((DEFAULT_SETTINGS.icons || {})[icon.id]);
@@ -176,7 +176,11 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 						name: t('Website'),
 						desc: t('Manage built-in and custom website icons.'),
 						items: [
-							this.buildBuiltinIconsItem('WEB', 'website-item'),
+							{
+								name: t('Built-in icons'),
+								desc: t('View the website icons shipped with the plugin.'),
+								action: () => this.openBuiltinIconsModal('WEB', 'website-item'),
+							},
 							{
 								type: 'list',
 								emptyState: t('No custom website icons yet.'),
@@ -211,7 +215,11 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 						name: t('URL scheme'),
 						desc: t('Manage built-in and custom URL scheme icons.'),
 						items: [
-							this.buildBuiltinIconsItem('URL_SCHEME', 'scheme-item'),
+							{
+								name: t('Built-in icons'),
+								desc: t('View the URL scheme icons shipped with the plugin.'),
+								action: () => this.openBuiltinIconsModal('URL_SCHEME', 'scheme-item'),
+							},
 							{
 								type: 'list',
 								emptyState: t('No custom URL scheme icons yet.'),
@@ -246,29 +254,19 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 		];
 	}
 
-	private buildBuiltinIconsItem(categoryKey: keyof typeof ICON_CATEGORIES, itemCls: string): SettingGroupItem {
-		return {
-			name: t('Built-in icons'),
-			searchable: false,
-			render: (setting) => {
-				setting.settingEl.classList.add('builtin-list-row');
-				// update() will call render, so remove the old grid first to avoid duplicates
-				setting.settingEl.querySelector('.builtin-caption')?.remove();
-				setting.settingEl.querySelector('.builtin-row')?.remove();
-				setting.settingEl.createDiv({ cls: 'builtin-caption', text: t('Built-in icons') });
-				const builtinRow = setting.settingEl.createDiv({ cls: 'builtin-row' });
-
-				(ICON_CATEGORIES[categoryKey] || []).forEach((key: string) => {
-					const icon = (DEFAULT_SETTINGS.icons || {})[key] || (this.plugin.settings.icons || {})[key];
-					if (icon) {
-						const box = builtinRow.createDiv({ cls: itemCls });
-						const iconEl = box.createDiv({ cls: 'item-icon' });
-						renderIconImage(iconEl, icon, true);
-						box.createSpan({ text: getIconDisplayName(icon) });
-					}
-				});
-			},
-		};
+	private openBuiltinIconsModal(categoryKey: keyof typeof ICON_CATEGORIES, itemCls: string): void {
+		new BuiltinIconsModal(this.app, t('Built-in icons'), (container) => {
+			const row = container.createDiv({ cls: 'builtin-row' });
+			(ICON_CATEGORIES[categoryKey] || []).forEach((key: string) => {
+				const icon = (DEFAULT_SETTINGS.icons || {})[key] || (this.plugin.settings.icons || {})[key];
+				if (icon) {
+					const box = row.createDiv({ cls: itemCls });
+					const iconEl = box.createDiv({ cls: 'item-icon' });
+					renderIconImage(iconEl, icon, true);
+					box.createSpan({ text: getIconDisplayName(icon) });
+				}
+			});
+		}).open();
 	}
 
 	private async addIconWithData(data: { linkType: LinkType; name: string; target: string[]; svgData?: string; themeDarkSvgData?: string }) {
