@@ -452,7 +452,8 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 			.setContent(`${t('Are you sure you want to delete')} "${getIconDisplayName(icon)}"?`)
 			.addButton(btn => btn
 				.setButtonText(t('Delete'))
-				.setWarning()
+				.setDestructive()
+				.setCta()
 				// keep the handler non-async: a Promise return value is truthy
 				// and would prevent the modal from auto-closing
 				.onClick(() => {
