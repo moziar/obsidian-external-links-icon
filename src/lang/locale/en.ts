@@ -3,6 +3,7 @@ export default {
 	'Delete icon': 'Delete icon',
 	'Are you sure you want to delete': 'Are you sure you want to delete',
 	'Delete': 'Delete',
+	'Delete failed': 'Delete failed',
 	'Website': 'Website',
 	'Manage built-in and custom website icons.': 'Manage built-in and custom website icons.',
 	'Built-in icons': 'Built-in icons',

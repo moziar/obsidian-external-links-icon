@@ -459,7 +459,11 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 				// keep the handler non-async: a Promise return value is truthy
 				// and would prevent the modal from auto-closing
 				.onClick(() => {
-					void this.deleteIconByIndex(linkType, index);
+					void this.deleteIconByIndex(linkType, index)
+						.catch(err => {
+							console.error('Failed to delete icon:', err);
+							new Notice(t('Delete failed'));
+						});
 				}))
 			.addCancelButton(t('Cancel'))
 			.open();
