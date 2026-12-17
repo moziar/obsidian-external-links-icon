@@ -149,10 +149,11 @@ export function getAllIconsSorted(settings: ExternalLinksIconSettings, settingsV
 		return cachedIcons;
 	}
 
-	const customUrl = getSortedIcons(settings.customIcons || {}).filter(i => i.linkType === 'url');
+	const customIcons = getSortedIcons(settings.customIcons || {});
+	const customUrl = customIcons.filter(i => i.linkType === 'url');
 	const builtinUrl = getBuiltinIconsByOrder('url');
 	const builtinScheme = getBuiltinIconsByOrder('scheme');
-	const customScheme = getSortedIcons(settings.customIcons || {}).filter(i => i.linkType === 'scheme');
+	const customScheme = customIcons.filter(i => i.linkType === 'scheme');
 
 	// URL: custom first, then builtin, sorted by target length descending (most specific first)
 	const urlIcons = [...customUrl, ...builtinUrl].sort((a, b) => {
