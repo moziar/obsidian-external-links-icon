@@ -175,6 +175,16 @@ function getBuiltinIconsByOrder(linkType: 'url' | 'scheme'): IconItem[] {
 	return keys.map(key => icons[key]).filter(Boolean);
 }
 
+/**
+ * Reset the module-level sorted-icons cache. Called on plugin unload so a
+ * re-enable (settingsVersion restarting at 0) cannot hit a stale cache
+ * built from the previous session's IconItem objects.
+ */
+export function resetIconMatcherCache(): void {
+	cachedIcons = null;
+	cachedVersion = -1;
+}
+
 export function matchIcon(
 	href: string,
 	isExternal: boolean,
