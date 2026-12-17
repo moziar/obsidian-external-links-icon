@@ -88,7 +88,7 @@ A simple plugin that automatically adds icons to the external and internal links
 
 ## 使用
 ### 添加图标
-在设置中点击 **添加网站** 或 **添加 URL Scheme** 即可添加自定义图标。
+在网站/URL Scheme 子页面中，点击 “加号” 按钮来添加图标。
 
 - 仅支持 **SVG** 格式。
 - 插件会自动压缩图标以提升性能。
@@ -107,16 +107,31 @@ A simple plugin that automatically adds icons to the external and internal links
 - 你可以点击图标旁边的下载按钮来下载图标。
 - 如果你误将暗色图标上传到亮色区域，`复制到暗色` 按钮（页面中间的向右箭头）将派上用场。
 - 如果用不到暗色图标，你可以使用 `移除` 按钮删除它。
+- 对于网站图标，你可以给图标添加更多域名，或者删除已有域名。
 
 ![edit-icon_zh.png](images/edit-icon_zh.png)
 
-## 设置
+### 排序图标
+- 你可以拖动图标来改变它们的顺序。
+
+![reorder_zh.png](images/reorder_zh.png)
+
+### 设置
+![setting_zh](images/setting_zh.png)
+
+#### 显示种类
+![link-types_zh](images/link-types_zh.png)
+
 - 默认情况下，URL Scheme 和网站图标均已启用。你可以在插件设置中禁用其中任意一项。
 - 插件提供了两种不同的 Obsidian 图标，以帮助用户更好地区分 Obsidian 网站链接和笔记链接。
 - Obsidian 笔记链接图标默认关闭。你可以启用 _双链_、_外链_，或两者都启用，也可以完全关闭 — 取决于你的工作流。
-- 你可以自定义图标位置（在链接前面或者后面），以确保跟其他插件（例如 Iconize）保持一致。
+- 在 `v1.5.0` 及以上版本，你可以在属性中显示图标。
 
-![setting_zh.png](images/setting_zh.png)
+#### 外观
+![appearance_zh](images/appearance_zh.png)
+
+- 你可以自定义图标位置（在链接前面或者后面），以确保跟其他插件（例如 Iconize）保持一致。
+- 插件会自动移除图标背景、调整图标大小，你可以在设置中关闭这些特性。
 
 ## 致谢
 灵感来自 [marginnote-companion](https://github.com/aidenlx/marginnote-companion)。
