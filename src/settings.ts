@@ -191,8 +191,8 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 										modal.open();
 									},
 								},
-								onReorder: async (oldIndex, newIndex) => {
-									await this.reorderIcons('url', oldIndex, newIndex);
+								onReorder: (oldIndex, newIndex) => {
+									void this.reorderIcons('url', oldIndex, newIndex);
 								},
 								onDelete: (index) => {
 									this.confirmDelete('url', index);
@@ -230,8 +230,8 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 										modal.open();
 									},
 								},
-								onReorder: async (oldIndex, newIndex) => {
-									await this.reorderIcons('scheme', oldIndex, newIndex);
+								onReorder: (oldIndex, newIndex) => {
+									void this.reorderIcons('scheme', oldIndex, newIndex);
 								},
 								onDelete: (index) => {
 									this.confirmDelete('scheme', index);
