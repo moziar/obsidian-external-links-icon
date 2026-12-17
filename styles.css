@@ -409,16 +409,6 @@ body.theme-dark .external-links-icon-badge-dark {
 	border: 1px solid transparent;
 }
 
-.external-links-icon-cancel-btn {
-	background-color: var(--background-secondary);
-	color: var(--text-normal);
-	border-color: var(--divider-color);
-}
-
-.external-links-icon-cancel-btn:hover {
-	background-color: var(--background-modifier-hover);
-}
-
 .external-links-icon-add-btn {
 	background-color: var(--interactive-accent);
 	color: var(--text-on-accent);
@@ -430,32 +420,6 @@ body.theme-dark .external-links-icon-badge-dark {
 
 .external-links-icon-modal-actions button:active {
 	transform: translateY(1px);
-}
-
-/***
-设置页面按钮样式
-***/
-
-.add-buttons {
-	display: flex;
-	gap: 8px;
-	margin: 12px 0;
-}
-
-.add-buttons button {
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-	border: none;
-	padding: 6px 8px;
-	border-radius: 4px;
-	cursor: pointer;
-	font-size: 14px;
-	font-weight: 500;
-	transition: background-color 0.2s ease;
-}
-
-.add-buttons button:hover {
-	background: var(--interactive-accent-hover);
 }
 
 .svg-preview-container {
@@ -481,37 +445,27 @@ body.theme-dark .external-links-icon-badge-dark {
 	cursor: default;
 }
 
-/* details styling for built-in lists */
-.builtin-list-row {
-	flex-wrap: wrap;
-}
-.builtin-list-row > .setting-item-info {
-	display: none;
-}
-.builtin-list-row > .setting-item-control {
-	display: none;
-}
-details.builtin-list {
-	flex-basis: 100%;
-}
-details.builtin-list summary {
-	cursor: pointer;
-	color: var(--text-muted);
-	font-size: 0.9em;
-}
-
 /* Built-in icons container */
-.builtin-list > div {
-	display: flex;
-	gap: 8px;
-	padding: 6px 0;
-}
-
 .builtin-row {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 	padding: 6px 0;
+}
+
+/* Built-in icons popup */
+.modal.builtin-icons-modal {
+	width: 520px;
+	max-width: 90vw;
+}
+
+.modal.builtin-icons-modal .modal-content {
+	max-height: 70vh;
+	overflow-y: auto;
+}
+
+.modal.builtin-icons-modal .builtin-row {
+	padding: 4px 0;
 }
 
 .website-item, .scheme-item {

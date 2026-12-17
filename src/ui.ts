@@ -4,33 +4,20 @@ import { t } from './lang/helper';
 import { prepareSvgForSettings, removeBackground, fitSvgToContent } from './svg';
 import { encodeSvgData } from './utils';
 
-export class ConfirmModal extends Modal {
-	private _message: string;
-	private _resolver: (value: boolean) => void = () => {};
-	private resolved = false;
-	public result: Promise<boolean>;
+export class BuiltinIconsModal extends Modal {
+	private readonly title: string;
+	private readonly renderContent: (containerEl: HTMLElement) => void;
 
-	constructor(app: App, message: string) {
+	constructor(app: App, title: string, renderContent: (containerEl: HTMLElement) => void) {
 		super(app);
-		this._message = message;
-		this.result = new Promise<boolean>((resolve) => { this._resolver = resolve; });
+		this.title = title;
+		this.renderContent = renderContent;
 	}
 
 	onOpen(): void {
-		const { contentEl } = this;
-		contentEl.empty();
-		contentEl.createDiv({ text: this._message });
-		const actions = contentEl.createDiv({ cls: 'external-links-icon-modal-actions' });
-		const cancelBtn = actions.createEl('button', { text: t('Cancel'), cls: 'external-links-icon-cancel-btn' });
-		const okBtn = actions.createEl('button', { text: t('Confirm'), cls: 'external-links-icon-add-btn' });
-		cancelBtn.onclick = () => { if (!this.resolved) { this.resolved = true; this._resolver(false); } this.close(); };
-		okBtn.onclick = () => { if (!this.resolved) { this.resolved = true; this._resolver(true); } this.close(); };
-	}
-
-	onClose(): void {
-		if (!this.resolved) { this.resolved = true; this._resolver(false); }
-		const { contentEl } = this;
-		contentEl.empty();
+		this.titleEl.setText(this.title);
+		this.modalEl.addClass('builtin-icons-modal');
+		this.renderContent(this.contentEl);
 	}
 }
 
