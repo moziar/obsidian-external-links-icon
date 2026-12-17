@@ -88,7 +88,7 @@ Use the [BRAT](https://github.com/TfTHacker/obsidian42-brat) to install this plu
 
 ## Usage
 ### Add Icons
-To add a custom icon, click **Add Website** or **Add URL Scheme** in the setting.
+On Website / URL scheme sub-page, click the "plus" button to add a new icon.
 
 - Only **SVG** format is supported.
 - The plugin will auto compress icons to improve performance.
@@ -107,16 +107,31 @@ To add a custom icon, click **Add Website** or **Add URL Scheme** in the setting
 - You can download the icon via the download button besides it.
 - `Copy to dark` (right arrow in the middle) is a useful button if you upload the dark mode icon to the light one. 
 - You can remove the dark mode icon if you don't need it. 
+- For website icon, you can add more target domains for each icon, or remove the existing ones.
 
 ![edit-icon.png](docs/images/edit-icon.png)
 
+### Reorder Icons
+- You can drag and drop the icons to reorder them.
+
+![reorder](docs/images/reorder.png)
+
 ### Setting
+![setting](docs/images/setting.png)
+
+#### Link types
+![link-types](docs/images/link-types.png)
+
 - By default, both URL Scheme and WebSite icon are enabled. You could disable any of them in the plugin setting.
 - There are two different Obsidian icons to help users better distinguish between Obsidian web links and note links.
 - Obsidian Note Link icon is disabled by default. You can enable either _internal link_, _external link_, or both, or disable them entirely — it all depends on your workflow. 
-- You can customize the icon position (before or after the link), ensuring consistency with other plugins like Iconize. 
+- On `v1.5.0` or further, you can display the icon on property.
 
-![setting](docs/images/setting.png)
+#### Appearance
+![appearance](docs/images/appearance.png)
+
+- You can customize the icon position (before or after the link), ensuring consistency with other plugins like Iconize. 
+- The plugin will automatically remove icon background and adjust the icon size, you can turn this off on setting.
 
 ## Credit
 Inspire by [marginnote-companion](https://github.com/aidenlx/marginnote-companion).
