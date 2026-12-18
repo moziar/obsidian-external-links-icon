@@ -419,10 +419,9 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 
 		const previewIcon = previewContainer.createDiv({ cls: 'external-links-icon-preview-div small' });
 
-		const builtinOverride = (DEFAULT_SETTINGS.icons || {})[icon.id];
-		const effectiveIcon = builtinOverride ? builtinOverride : icon;
-		const isBuiltin = Boolean(builtinOverride);
-		renderIconImage(previewIcon, effectiveIcon, isBuiltin);
+		// Custom icons outrank builtin icons (override semantics): the list
+		// preview must show the custom svg, the same icon the editor displays.
+		renderIconImage(previewIcon, icon, false);
 
 		previewContainer.createSpan({ text: getIconDisplayName(icon) });
 	}
