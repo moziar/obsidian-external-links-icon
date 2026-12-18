@@ -3,8 +3,12 @@ import { ICON_CATEGORIES, DEFAULT_SETTINGS } from './constants';
 
 interface IconCache {
 	icons: IconItem[];
-	/** Lowercased match targets for url icons, keyed by icon id. Built once per settings version. */
-	urlPatterns: Map<string, string[]>;
+	/**
+	 * Lowercased match targets for url icons, keyed by icon object identity
+	 * (NOT id — custom icons may intentionally share an id with a builtin
+	 * icon via the override mechanism). Built once per settings version.
+	 */
+	urlPatterns: WeakMap<IconItem, string[]>;
 }
 
 let iconCache: IconCache | null = null;
@@ -109,7 +113,7 @@ function matchSpecialIcon(icon: IconItem, ctx: MatchContext): boolean | null {
 	}
 }
 
-function matchGenericIcon(icon: IconItem, ctx: MatchContext, urlPatterns: Map<string, string[]>): boolean {
+function matchGenericIcon(icon: IconItem, ctx: MatchContext, urlPatterns: WeakMap<IconItem, string[]>): boolean {
 	const hrefLower = ctx.hrefLower;
 
 	if (icon.linkType === 'scheme') {
@@ -127,14 +131,14 @@ function matchGenericIcon(icon: IconItem, ctx: MatchContext, urlPatterns: Map<st
 		if (!ctx.fancyWebLink) return false;
 		if (!ctx.isExternal) return false;
 		if (!hrefLower.startsWith('http://') && !hrefLower.startsWith('https://')) return false;
-		const patterns = urlPatterns.get(icon.id) ?? [];
+		const patterns = urlPatterns.get(icon) ?? [];
 		return patterns.some(p => p && hrefLower.indexOf(p) !== -1);
 	}
 
 	return false;
 }
 
-export function iconMatchesContext(icon: IconItem, ctx: MatchContext, urlPatterns: Map<string, string[]>): boolean {
+export function iconMatchesContext(icon: IconItem, ctx: MatchContext, urlPatterns: WeakMap<IconItem, string[]>): boolean {
 	if (!ctx.isExternal && !ctx.isInternal) return false;
 	const special = matchSpecialIcon(icon, ctx);
 	if (special !== null) return special;
@@ -166,11 +170,13 @@ function getIconCache(settings: ExternalLinksIconSettings, settingsVersion: numb
 		return getUrlTarget(b).length - getUrlTarget(a).length;
 	});
 
-	// Precompute lowercase targets so per-link matching does no allocation
-	const urlPatterns = new Map<string, string[]>();
+	// Precompute lowercase targets so per-link matching does no allocation.
+	// Keyed by object identity: two icons sharing an id (custom override of a
+	// builtin) must keep their own targets.
+	const urlPatterns = new WeakMap<IconItem, string[]>();
 	for (const icon of urlIcons) {
 		const targets = icon.target.length > 0 ? icon.target : [icon.id || ''];
-		urlPatterns.set(icon.id, targets.map(p => p.toLowerCase()));
+		urlPatterns.set(icon, targets.map(p => p.toLowerCase()));
 	}
 
 	// Scheme: builtin first, then custom
