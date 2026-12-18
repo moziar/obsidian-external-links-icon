@@ -193,7 +193,10 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								},
 								onReorder: (oldIndex, newIndex) => {
 									void this.reorderIcons('url', oldIndex, newIndex)
-										.catch(err => console.error('Failed to reorder website icons:', err));
+										.catch(err => {
+										console.error('Failed to reorder website icons:', err);
+										new Notice(t('Reorder failed'));
+									});
 								},
 								onDelete: (index) => {
 									this.confirmDelete('url', index);
@@ -233,7 +236,10 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								},
 								onReorder: (oldIndex, newIndex) => {
 									void this.reorderIcons('scheme', oldIndex, newIndex)
-										.catch(err => console.error('Failed to reorder URL scheme icons:', err));
+										.catch(err => {
+										console.error('Failed to reorder URL scheme icons:', err);
+										new Notice(t('Reorder failed'));
+									});
 								},
 								onDelete: (index) => {
 									this.confirmDelete('scheme', index);

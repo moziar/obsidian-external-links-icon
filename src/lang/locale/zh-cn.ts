@@ -4,6 +4,7 @@ export default {
 	'Are you sure you want to delete': '确定要删除',
 	'Delete': '删除',
 	'Delete failed': '删除失败',
+	'Reorder failed': '排序失败',
 	'Website': '网站',
 	'Manage built-in and custom website icons.': '管理内置与自定义网站图标。',
 	'Built-in icons': '内置图标',
