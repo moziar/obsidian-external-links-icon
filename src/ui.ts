@@ -1,4 +1,4 @@
-import { App, Modal, Notice, Platform, Setting, setIcon } from 'obsidian';
+import { App, Modal, Notice, Platform, Setting, setIcon, setTooltip, displayTooltip } from 'obsidian';
 import type { IconItem, LinkType } from './types';
 import { t } from './lang/helper';
 import { prepareSvgForSettings, removeBackground, fitSvgToContent } from './svg';
@@ -197,10 +197,12 @@ function createIconUploadSection(options: IconUploadSectionOptions): {
 
 export class NewIconModal extends Modal {
 	onSubmit: (data: NewIconData) => void | Promise<void>;
+	private _isNameTaken?: (name: string) => boolean;
 
-	constructor(app: App, onSubmit: (data: NewIconData) => void | Promise<void>, defaultLinkType?: LinkType, autoRemoveBackground?: boolean, autoFitIcon?: boolean) {
+	constructor(app: App, onSubmit: (data: NewIconData) => void | Promise<void>, defaultLinkType?: LinkType, autoRemoveBackground?: boolean, autoFitIcon?: boolean, isNameTaken?: (name: string) => boolean) {
 		super(app);
 		this.onSubmit = onSubmit;
+		this._isNameTaken = isNameTaken;
 		this._defaultLinkType = defaultLinkType || 'url';
 		this._autoRemoveBackground = autoRemoveBackground ?? false;
 		this._autoFitIcon = autoFitIcon ?? false;
@@ -217,9 +219,35 @@ export class NewIconModal extends Modal {
 
 		contentEl.createEl('h3', { text: t('Add new icon') });
 
-		const nameInput = contentEl.createEl('input', { cls: 'external-links-icon-modal-input' });
+		// Name uniqueness is validated as soon as the user leaves the field
+		// (or on submit), so a duplicate never wipes the already-entered data.
+		const nameField = contentEl.createDiv({ cls: 'external-links-icon-name-field' });
+		const nameInput = nameField.createEl('input', { cls: 'external-links-icon-modal-input' });
 		nameInput.placeholder = t('Icon name (unique)');
 		nameInput.type = 'text';
+		const nameWarning = nameField.createSpan({ cls: 'external-links-icon-name-warning' });
+		setIcon(nameWarning, 'circle-alert');
+		// Both hover and click show the tooltip above the icon; setTooltip
+		// anchors to the element (unlike the aria-label global handler,
+		// which follows the cursor below it).
+		setTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
+		nameWarning.addEventListener('click', (evt) => {
+			evt.stopPropagation();
+			displayTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
+		});
+
+		const setNameError = (hasError: boolean) => {
+			nameInput.toggleClass('external-links-icon-invalid', hasError);
+			nameWarning.toggleClass('visible', hasError);
+		};
+		const isDuplicate = (name: string) => name.length > 0 && Boolean(this._isNameTaken?.(name));
+		const validateName = () => setNameError(isDuplicate(nameInput.value.trim()));
+		nameInput.addEventListener('blur', validateName);
+		// Re-validate while typing only after an error was shown, so the
+		// indicator clears the moment the name becomes unique.
+		nameInput.addEventListener('input', () => {
+			if (nameInput.hasClass('external-links-icon-invalid')) validateName();
+		});
 
 		const isUrl = this._defaultLinkType === 'url';
 
@@ -267,6 +295,11 @@ export class NewIconModal extends Modal {
 		addBtn.onclick = () => {
 			const name = nameInput.value.trim();
 			if (!name) { new Notice(t('Name is required')); return; }
+			if (isDuplicate(name)) {
+				validateName();
+				new Notice(t('Icon name already exists'));
+				return;
+			}
 
 			let target: string[];
 			if (isUrl) {

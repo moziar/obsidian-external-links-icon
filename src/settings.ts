@@ -187,13 +187,16 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								addItem: {
 									name: t('Add website'),
 									action: () => {
-										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Boolean(this.plugin.settings.customIcons?.[name]));
 										modal.open();
 									},
 								},
 								onReorder: (oldIndex, newIndex) => {
 									void this.reorderIcons('url', oldIndex, newIndex)
-										.catch(err => console.error('Failed to reorder website icons:', err));
+										.catch(err => {
+										console.error('Failed to reorder website icons:', err);
+										new Notice(t('Reorder failed'));
+									});
 								},
 								onDelete: (index) => {
 									this.confirmDelete('url', index);
@@ -227,13 +230,16 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								addItem: {
 									name: t('Add URL scheme'),
 									action: () => {
-										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Boolean(this.plugin.settings.customIcons?.[name]));
 										modal.open();
 									},
 								},
 								onReorder: (oldIndex, newIndex) => {
 									void this.reorderIcons('scheme', oldIndex, newIndex)
-										.catch(err => console.error('Failed to reorder URL scheme icons:', err));
+										.catch(err => {
+										console.error('Failed to reorder URL scheme icons:', err);
+										new Notice(t('Reorder failed'));
+									});
 								},
 								onDelete: (index) => {
 									this.confirmDelete('scheme', index);
@@ -413,10 +419,9 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 
 		const previewIcon = previewContainer.createDiv({ cls: 'external-links-icon-preview-div small' });
 
-		const builtinOverride = (DEFAULT_SETTINGS.icons || {})[icon.id];
-		const effectiveIcon = builtinOverride ? builtinOverride : icon;
-		const isBuiltin = Boolean(builtinOverride);
-		renderIconImage(previewIcon, effectiveIcon, isBuiltin);
+		// Custom icons outrank builtin icons (override semantics): the list
+		// preview must show the custom svg, the same icon the editor displays.
+		renderIconImage(previewIcon, icon, false);
 
 		previewContainer.createSpan({ text: getIconDisplayName(icon) });
 	}
@@ -499,5 +504,9 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 
 		this.plugin.settings.customIcons = newMap;
 		await this.plugin.saveSettings();
+		// The declarative list renders from definitions captured at the last
+		// update(): without this, re-entering the sub-page shows the pre-drag
+		// order even though the new order is already persisted.
+		this.update();
 	}
 }
