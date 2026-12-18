@@ -187,7 +187,7 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								addItem: {
 									name: t('Add website'),
 									action: () => {
-										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Boolean(this.plugin.settings.customIcons?.[name]));
 										modal.open();
 									},
 								},
@@ -230,7 +230,7 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								addItem: {
 									name: t('Add URL scheme'),
 									action: () => {
-										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Boolean(this.plugin.settings.customIcons?.[name]));
 										modal.open();
 									},
 								},

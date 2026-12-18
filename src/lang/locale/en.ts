@@ -2,6 +2,7 @@ export default {
 	'Add new icon': 'Add new icon',
 	'Delete icon': 'Delete icon',
 	'Are you sure you want to delete': 'Are you sure you want to delete',
+	'Icon name already exists': 'Icon name already exists',
 	'Delete': 'Delete',
 	'Delete failed': 'Delete failed',
 	'Reorder failed': 'Reorder failed',

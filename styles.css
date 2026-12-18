@@ -124,6 +124,46 @@ Live Preview 图标样式
 	color: var(--text-muted);
 }
 
+.external-links-icon-name-field {
+	position: relative;
+	margin-top: 8px;
+	margin-bottom: 16px;
+}
+
+.external-links-icon-name-field .external-links-icon-modal-input {
+	margin: 0;
+	padding-right: 32px;
+}
+
+.external-links-icon-name-field .external-links-icon-modal-input.external-links-icon-invalid {
+	border-color: var(--background-modifier-error);
+}
+
+.external-links-icon-name-field .external-links-icon-modal-input.external-links-icon-invalid:focus {
+	box-shadow: 0 0 0 2px var(--background-modifier-error-hover);
+}
+
+.external-links-icon-name-warning {
+	position: absolute;
+	right: 9px;
+	top: 50%;
+	transform: translateY(-50%);
+	display: none;
+	align-items: center;
+	color: var(--text-error);
+	pointer-events: auto;
+	cursor: default;
+}
+
+.external-links-icon-name-warning.visible {
+	display: flex;
+}
+
+.external-links-icon-name-warning svg {
+	width: 16px;
+	height: 16px;
+}
+
 .external-links-icon-preview-div {
 	width: 48px;
 	height: 24px;

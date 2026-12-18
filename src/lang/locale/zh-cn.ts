@@ -2,6 +2,7 @@ export default {
 	'Add new icon': '添加新图标',
 	'Delete icon': '删除图标',
 	'Are you sure you want to delete': '确定要删除',
+	'Icon name already exists': '图标名称已存在',
 	'Delete': '删除',
 	'Delete failed': '删除失败',
 	'Reorder failed': '排序失败',
