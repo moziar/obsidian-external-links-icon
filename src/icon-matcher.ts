@@ -122,7 +122,7 @@ function matchGenericIcon(icon: IconItem, ctx: MatchContext, urlPatterns: WeakMa
 		const idx = hrefLower.indexOf('://');
 		if (idx <= 0) return false;
 		const scheme = hrefLower.slice(0, idx);
-		const expected = (icon.target.length > 0 ? icon.target[0] : icon.id || '').toLowerCase();
+		const expected = (icon.target.length > 0 ? icon.target[0] : (icon.name ?? icon.id) || '').toLowerCase();
 		if (!expected) return false;
 		return scheme === expected;
 	}
@@ -150,7 +150,7 @@ export function getSortedIcons(icons: Record<string, IconItem>): IconItem[] {
 }
 
 export function getUrlTarget(icon: IconItem): string {
-	const targets = icon.target.length > 0 ? icon.target : [icon.id || ''];
+	const targets = icon.target.length > 0 ? icon.target : [(icon.name ?? icon.id) || ''];
 	return targets.reduce((a, b) => b.length > a.length ? b : a, '').toLowerCase();
 }
 
@@ -175,7 +175,7 @@ function getIconCache(settings: ExternalLinksIconSettings, settingsVersion: numb
 	// builtin) must keep their own targets.
 	const urlPatterns = new WeakMap<IconItem, string[]>();
 	for (const icon of urlIcons) {
-		const targets = icon.target.length > 0 ? icon.target : [icon.id || ''];
+		const targets = icon.target.length > 0 ? icon.target : [(icon.name ?? icon.id) || ''];
 		urlPatterns.set(icon, targets.map(p => p.toLowerCase()));
 	}
 
