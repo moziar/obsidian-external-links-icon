@@ -187,7 +187,7 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								addItem: {
 									name: t('Add website'),
 									action: () => {
-										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Boolean(this.plugin.settings.customIcons?.[name]));
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'url', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Object.values(this.plugin.settings.customIcons ?? {}).some(ic => ic.name === name));
 										modal.open();
 									},
 								},
@@ -230,7 +230,7 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 								addItem: {
 									name: t('Add URL scheme'),
 									action: () => {
-										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Boolean(this.plugin.settings.customIcons?.[name]));
+										const modal = new NewIconModal(this.app, (data) => this.addIconWithData(data), 'scheme', this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon, (name) => Object.values(this.plugin.settings.customIcons ?? {}).some(ic => ic.name === name));
 										modal.open();
 									},
 								},
@@ -279,10 +279,11 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 
 	private async addIconWithData(data: { linkType: LinkType; name: string; target: string[]; svgData?: string; themeDarkSvgData?: string }) {
 		const { linkType, name, target, svgData, themeDarkSvgData } = data;
-		const id = name;
+		const id = crypto.randomUUID();
 		const customIcons: Record<string, IconItem> = this.plugin.settings.customIcons || {};
-		if (customIcons[id]) {
-			new Notice(`Icon name "${name}" already exists. Please choose a unique name.`);
+		const duplicate = Object.values(customIcons).some(ic => ic.name === name);
+		if (duplicate) {
+			new Notice(t('Icon name already exists'));
 			return;
 		}
 
@@ -432,6 +433,9 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 				.setTooltip(t('Edit icon'))
 				.onClick(() => {
 					const modal = new EditIconModal(this.app, icon, async (data) => {
+					if (data.name !== undefined) {
+						icon.name = data.name;
+					}
 					if (data.svgData) {
 						icon.svgData = data.svgData;
 					}
@@ -445,7 +449,8 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 					}
 					await this.plugin.saveSettings();
 					this.update();
-				}, this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon);
+				}, this.plugin.settings.autoRemoveBackground, this.plugin.settings.autoFitIcon,
+				(name) => Object.values(this.plugin.settings.customIcons ?? {}).some(ic => ic.name === name && ic.id !== icon.id));
 					modal.open();
 				});
 		});

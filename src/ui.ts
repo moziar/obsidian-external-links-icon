@@ -339,30 +339,58 @@ export class NewIconModal extends Modal {
 
 export class EditIconModal extends Modal {
 	private icon: IconItem;
-	private onSave: (data: { svgData?: string; themeDarkSvgData?: string | null; target?: string[] }) => void | Promise<void>;
+	private onSave: (data: { name?: string; svgData?: string; themeDarkSvgData?: string | null; target?: string[] }) => void | Promise<void>;
 	private hiddenInputs: HTMLInputElement[] = [];
 	private _autoRemoveBackground: boolean;
 	private _autoFitIcon: boolean;
+	private _isNameTaken?: (name: string) => boolean;
 
 	constructor(
 		app: App,
 		icon: IconItem,
-		onSave: (data: { svgData?: string; themeDarkSvgData?: string | null; target?: string[] }) => void | Promise<void>,
+		onSave: (data: { name?: string; svgData?: string; themeDarkSvgData?: string | null; target?: string[] }) => void | Promise<void>,
 		autoRemoveBackground?: boolean,
 		autoFitIcon?: boolean,
+		isNameTaken?: (name: string) => boolean,
 	) {
 		super(app);
 		this.icon = icon;
 		this.onSave = onSave;
 		this._autoRemoveBackground = autoRemoveBackground ?? false;
 		this._autoFitIcon = autoFitIcon ?? false;
+		this._isNameTaken = isNameTaken;
 	}
 
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h3', { text: `${t('Edit icon')}: ${this.icon.name}` });
+		contentEl.createEl('h3', { text: t('Edit icon') });
+
+		// Name editing field
+		const nameField = contentEl.createDiv({ cls: 'external-links-icon-name-field' });
+		const nameInput = nameField.createEl('input', { cls: 'external-links-icon-modal-input' });
+		nameInput.type = 'text';
+		nameInput.placeholder = t('Icon name (unique)');
+		nameInput.value = this.icon.name ?? this.icon.id;
+		const nameWarning = nameField.createSpan({ cls: 'external-links-icon-name-warning' });
+		setIcon(nameWarning, 'circle-alert');
+		setTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
+		nameWarning.addEventListener('click', (evt) => {
+			evt.stopPropagation();
+			displayTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
+		});
+
+		const setNameError = (hasError: boolean) => {
+			nameInput.toggleClass('external-links-icon-invalid', hasError);
+			nameWarning.toggleClass('visible', hasError);
+		};
+		const isDuplicate = (name: string) => name.length > 0 && Boolean(this._isNameTaken?.(name));
+		const validateName = () => setNameError(isDuplicate(nameInput.value.trim()));
+		nameInput.addEventListener('blur', validateName);
+		nameInput.addEventListener('input', () => {
+			if (nameInput.hasClass('external-links-icon-invalid')) validateName();
+		});
 
 		// Domain editing for URL type
 		let domainEditor: { getDomains: () => string[] } | undefined;
@@ -437,13 +465,22 @@ export class EditIconModal extends Modal {
 		cancelBtn.onclick = () => { this.close(); };
 		const saveBtn = buttonContainer.createEl('button', { text: t('Save'), cls: 'external-links-icon-add-btn' });
 		saveBtn.onclick = () => {
+			const name = nameInput.value.trim();
+			if (!name) { new Notice(t('Name is required')); return; }
+			if (isDuplicate(name)) {
+				validateName();
+				new Notice(t('Icon name already exists'));
+				return;
+			}
+
 			const newSvgData = lightSection.getSvgData();
 			const newDarkSvgData = darkSection.getSvgData();
 			if (newDarkSvgData && !this.icon.svgData && !newSvgData) {
 				new Notice(t('Default icon is required when uploading a dark mode icon'));
 				return;
 			}
-			const data: { svgData?: string; themeDarkSvgData?: string | null; target?: string[] } = {};
+			const data: { name?: string; svgData?: string; themeDarkSvgData?: string | null; target?: string[] } = {};
+			if (name !== this.icon.name) data.name = name;
 			if (newSvgData) data.svgData = newSvgData;
 			if (removeDark) {
 				data.themeDarkSvgData = null;
