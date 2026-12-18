@@ -44,16 +44,17 @@ function isStringUrlNode(name: string): boolean {
 
 function isInternalLinkNode(name: string): boolean {
 	if (name.startsWith('formatting_')) return false;
-	// 列表/任务行内节点名会带上下文后缀（如 hmd-internal-link_list-1），
-	// 因此按前缀匹配；alias/pipe 子节点（hmd-internal-link_link-alias*）需排除，
-	// 它们与 target 节点（hmd-internal-link[_link-has-alias][后缀]）是兄弟节点。
+	// 节点名随上下文变化：列表/任务等场景 hmd-internal-link 在前（hmd-internal-link_list-1），
+	// 标题场景 hmd-internal-link 在后（header_header-1_hmd-internal-link），按包含匹配兼容两者。
+	// alias/pipe 子节点（hmd-internal-link_link-alias*）需排除，它们与 target 节点
+	// （hmd-internal-link[_link-has-alias][后缀]）是兄弟节点。
 	// embed 节点（hmd-embed_*）前缀不同，天然不会被匹配。
-	if (!name.startsWith('hmd-internal-link')) return false;
+	if (!name.includes('hmd-internal-link')) return false;
 	return !name.includes('_link-alias');
 }
 
 function isInternalLinkWithAliasNode(name: string): boolean {
-	return name.startsWith('hmd-internal-link') && name.includes('_link-has-alias');
+	return name.includes('hmd-internal-link') && name.includes('_link-has-alias');
 }
 
 interface LinkInfo {
