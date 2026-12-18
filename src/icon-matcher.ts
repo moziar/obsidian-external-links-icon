@@ -179,8 +179,10 @@ function getIconCache(settings: ExternalLinksIconSettings, settingsVersion: numb
 		urlPatterns.set(icon, targets.map(p => p.toLowerCase()));
 	}
 
-	// Scheme: builtin first, then custom
-	const schemeIcons = [...builtinScheme, ...customScheme];
+	// Scheme: custom first, then builtin — custom icons take priority over
+	// builtin icons for the same scheme (override semantics), mirroring the
+	// custom-first URL ordering.
+	const schemeIcons = [...customScheme, ...builtinScheme];
 
 	iconCache = { icons: [...urlIcons, ...schemeIcons], urlPatterns };
 	cachedVersion = settingsVersion;

@@ -206,12 +206,14 @@ export class Scanner {
 			// Check if anything has actually changed
 			const settingsOrThemeChanged = this.lastSettingsVersion !== settingsVersion || this.lastPreferDark !== preferDark;
 			
-			// Pre-compute all icon images
-			const iconImages = new Map<string, string>();
+			// Pre-compute all icon images, keyed by icon instance (NOT id) so a
+			// custom icon overriding a builtin icon displays its own svg instead
+			// of whichever icon wrote to the shared id last.
+			const iconImages = new WeakMap<IconItem, string>();
 			for (const icon of icons) {
 				try {
 					const image = getCachedIconImage(icon.id, icon.svgData, icon.themeDarkSvgData, preferDark);
-					iconImages.set(icon.id, image);
+					iconImages.set(icon, image);
 				} catch (err) {
 					console.warn('Failed to encode icon style for', icon.id, err);
 				}
@@ -268,7 +270,7 @@ export class Scanner {
 					}
 
 					if (chosen) {
-						const image = iconImages.get(chosen.id);
+						const image = iconImages.get(chosen);
 						if (image) {
 							elementsToUpdate.push({
 								el,
