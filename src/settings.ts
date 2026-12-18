@@ -505,5 +505,9 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 
 		this.plugin.settings.customIcons = newMap;
 		await this.plugin.saveSettings();
+		// The declarative list renders from definitions captured at the last
+		// update(): without this, re-entering the sub-page shows the pre-drag
+		// order even though the new order is already persisted.
+		this.update();
 	}
 }
