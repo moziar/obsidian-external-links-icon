@@ -5,6 +5,7 @@ import type { EditorView } from '@codemirror/view';
 import { ExternalLinksIconSettings, type IconItem } from './types';
 import { DEFAULT_SETTINGS } from './constants';
 import { isValidSvgData, clearIconCache } from './utils';
+import { resetIconMatcherCache } from './icon-matcher';
 import { ExternalLinksIconSettingTab } from './settings';
 import { createLivePreviewExtension } from './live-preview';
 import { Scanner, IconLinkRenderChild } from './scanner';
@@ -91,6 +92,7 @@ export default class ExternalLinksIcon extends Plugin {
 	onunload(): void {
 		this.scanner?.stop();
 		clearIconCache();
+		resetIconMatcherCache();
 	}
 
 	async loadSettings(): Promise<void> {

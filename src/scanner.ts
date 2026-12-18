@@ -203,8 +203,6 @@ export class Scanner {
 				doc.body.classList.toggle('external-links-icon-position-before', wantBefore);
 			}
 
-			const previewRoots = doc.querySelectorAll('.markdown-preview-view');
-
 			// Check if anything has actually changed
 			const settingsOrThemeChanged = this.lastSettingsVersion !== settingsVersion || this.lastPreferDark !== preferDark;
 			
@@ -219,7 +217,10 @@ export class Scanner {
 				}
 			}
 
-			const rootSources = (this.observedRoots && this.observedRoots.length) ? this.observedRoots : Array.from(previewRoots);
+			// Fallback roots are only queried when the observer roots are empty
+			const rootSources = (this.observedRoots && this.observedRoots.length)
+				? this.observedRoots
+				: Array.from(doc.querySelectorAll('.markdown-preview-view'));
 
 			// Track elements that need icon changes
 			const elementsToUpdate: Array<{ el: HTMLElement; shouldHaveIcon: boolean; iconId?: string; image?: string }> = [];

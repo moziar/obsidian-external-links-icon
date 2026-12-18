@@ -1,7 +1,13 @@
 import type { ExternalLinksIconSettings, IconItem } from './types';
 import { ICON_CATEGORIES, DEFAULT_SETTINGS } from './constants';
 
-let cachedIcons: IconItem[] | null = null;
+interface IconCache {
+	icons: IconItem[];
+	/** Lowercased match targets for url icons, keyed by icon id. Built once per settings version. */
+	urlPatterns: Map<string, string[]>;
+}
+
+let iconCache: IconCache | null = null;
 let cachedVersion: number = -1;
 
 export interface MatchContext {
@@ -103,7 +109,7 @@ function matchSpecialIcon(icon: IconItem, ctx: MatchContext): boolean | null {
 	}
 }
 
-function matchGenericIcon(icon: IconItem, ctx: MatchContext): boolean {
+function matchGenericIcon(icon: IconItem, ctx: MatchContext, urlPatterns: Map<string, string[]>): boolean {
 	const hrefLower = ctx.hrefLower;
 
 	if (icon.linkType === 'scheme') {
@@ -121,18 +127,18 @@ function matchGenericIcon(icon: IconItem, ctx: MatchContext): boolean {
 		if (!ctx.fancyWebLink) return false;
 		if (!ctx.isExternal) return false;
 		if (!hrefLower.startsWith('http://') && !hrefLower.startsWith('https://')) return false;
-		const patterns = (icon.target.length > 0 ? icon.target : [icon.id || '']).map(p => p.toLowerCase());
+		const patterns = urlPatterns.get(icon.id) ?? [];
 		return patterns.some(p => p && hrefLower.indexOf(p) !== -1);
 	}
 
 	return false;
 }
 
-export function iconMatchesContext(icon: IconItem, ctx: MatchContext): boolean {
+export function iconMatchesContext(icon: IconItem, ctx: MatchContext, urlPatterns: Map<string, string[]>): boolean {
 	if (!ctx.isExternal && !ctx.isInternal) return false;
 	const special = matchSpecialIcon(icon, ctx);
 	if (special !== null) return special;
-	return matchGenericIcon(icon, ctx);
+	return matchGenericIcon(icon, ctx, urlPatterns);
 }
 
 export function getSortedIcons(icons: Record<string, IconItem>): IconItem[] {
@@ -144,35 +150,55 @@ export function getUrlTarget(icon: IconItem): string {
 	return targets.reduce((a, b) => b.length > a.length ? b : a, '').toLowerCase();
 }
 
-export function getAllIconsSorted(settings: ExternalLinksIconSettings, settingsVersion: number = 0): IconItem[] {
-	if (cachedIcons !== null && cachedVersion === settingsVersion) {
-		return cachedIcons;
+function getIconCache(settings: ExternalLinksIconSettings, settingsVersion: number): IconCache {
+	if (iconCache !== null && cachedVersion === settingsVersion) {
+		return iconCache;
 	}
 
-	const customUrl = getSortedIcons(settings.customIcons || {}).filter(i => i.linkType === 'url');
+	const customIcons = getSortedIcons(settings.customIcons || {});
+	const customUrl = customIcons.filter(i => i.linkType === 'url');
 	const builtinUrl = getBuiltinIconsByOrder('url');
 	const builtinScheme = getBuiltinIconsByOrder('scheme');
-	const customScheme = getSortedIcons(settings.customIcons || {}).filter(i => i.linkType === 'scheme');
+	const customScheme = customIcons.filter(i => i.linkType === 'scheme');
 
 	// URL: custom first, then builtin, sorted by target length descending (most specific first)
 	const urlIcons = [...customUrl, ...builtinUrl].sort((a, b) => {
 		return getUrlTarget(b).length - getUrlTarget(a).length;
 	});
 
+	// Precompute lowercase targets so per-link matching does no allocation
+	const urlPatterns = new Map<string, string[]>();
+	for (const icon of urlIcons) {
+		const targets = icon.target.length > 0 ? icon.target : [icon.id || ''];
+		urlPatterns.set(icon.id, targets.map(p => p.toLowerCase()));
+	}
+
 	// Scheme: builtin first, then custom
 	const schemeIcons = [...builtinScheme, ...customScheme];
 
-	const result = [...urlIcons, ...schemeIcons];
-
-	cachedIcons = result;
+	iconCache = { icons: [...urlIcons, ...schemeIcons], urlPatterns };
 	cachedVersion = settingsVersion;
-	return result;
+	return iconCache;
+}
+
+export function getAllIconsSorted(settings: ExternalLinksIconSettings, settingsVersion: number = 0): IconItem[] {
+	return getIconCache(settings, settingsVersion).icons;
 }
 
 function getBuiltinIconsByOrder(linkType: 'url' | 'scheme'): IconItem[] {
 	const keys = linkType === 'url' ? ICON_CATEGORIES.WEB : ICON_CATEGORIES.URL_SCHEME;
 	const icons = DEFAULT_SETTINGS.icons || {};
 	return keys.map(key => icons[key]).filter(Boolean);
+}
+
+/**
+ * Reset the module-level sorted-icons cache. Called on plugin unload so a
+ * re-enable (settingsVersion restarting at 0) cannot hit a stale cache
+ * built from the previous session's IconItem objects.
+ */
+export function resetIconMatcherCache(): void {
+	iconCache = null;
+	cachedVersion = -1;
 }
 
 export function matchIcon(
@@ -183,11 +209,11 @@ export function matchIcon(
 	settingsVersion: number = 0
 ): IconItem | null {
 	const ctx = getMatchContext(href, isExternal, isInternal, settings);
-	const icons = getAllIconsSorted(settings, settingsVersion);
-	if (!icons.length) return null;
+	const cache = getIconCache(settings, settingsVersion);
+	if (!cache.icons.length) return null;
 
-	for (const icon of icons) {
-		if (iconMatchesContext(icon, ctx)) {
+	for (const icon of cache.icons) {
+		if (iconMatchesContext(icon, ctx, cache.urlPatterns)) {
 			return icon;
 		}
 	}
