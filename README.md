@@ -108,11 +108,14 @@ On Website / URL scheme sub-page, click the "plus" button to add a new icon.
 - `Copy to dark` (right arrow in the middle) is a useful button if you upload the dark mode icon to the light one. 
 - You can remove the dark mode icon if you don't need it. 
 - For website icon, you can add more target domains for each icon, or remove the existing ones.
+- To override the default icon, click the Add button and ensure your icon uses the same domain/URL scheme.
+- You can rename the icon, but the name must be unique.
 
 ![edit-icon.png](docs/images/edit-icon.png)
 
 ### Reorder Icons
 - You can drag and drop the icons to reorder them.
+- Items higher in the list have higher priority.
 
 ![reorder](docs/images/reorder.png)
 
@@ -120,18 +123,18 @@ On Website / URL scheme sub-page, click the "plus" button to add a new icon.
 ![setting](docs/images/setting.png)
 
 #### Link types
-![link-types](docs/images/link-types.png)
-
 - By default, both URL Scheme and WebSite icon are enabled. You could disable any of them in the plugin setting.
 - There are two different Obsidian icons to help users better distinguish between Obsidian web links and note links.
 - Obsidian Note Link icon is disabled by default. You can enable either _internal link_, _external link_, or both, or disable them entirely — it all depends on your workflow. 
 - On `v1.5.0` or further, you can display the icon on property.
 
-#### Appearance
-![appearance](docs/images/appearance.png)
+![link-types](docs/images/link-types.png)
 
+#### Appearance
 - You can customize the icon position (before or after the link), ensuring consistency with other plugins like Iconize. 
 - The plugin will automatically remove icon background and adjust the icon size, you can turn this off on setting.
+
+![appearance](docs/images/appearance.png)
 
 ## Credit
 Inspire by [marginnote-companion](https://github.com/aidenlx/marginnote-companion).
