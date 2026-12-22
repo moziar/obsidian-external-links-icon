@@ -279,7 +279,7 @@ export class ExternalLinksIconSettingTab extends PluginSettingTab {
 
 	private async addIconWithData(data: { linkType: LinkType; name: string; target: string[]; svgData?: string; themeDarkSvgData?: string }) {
 		const { linkType, name, target, svgData, themeDarkSvgData } = data;
-		const id = crypto.randomUUID();
+		const id = crypto.randomUUID?.() ?? `custom-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 		const customIcons: Record<string, IconItem> = this.plugin.settings.customIcons || {};
 		const duplicate = Object.values(customIcons).some(ic => ic.name === name);
 		if (duplicate) {

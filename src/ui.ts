@@ -195,6 +195,60 @@ function createIconUploadSection(options: IconUploadSectionOptions): {
 	};
 }
 
+interface IconNameFieldOptions {
+	container: HTMLElement;
+	isNameTaken?: (name: string) => boolean;
+	initialValue?: string;
+}
+
+/**
+ * Create a name input field with built-in duplicate-checking UI: alert icon,
+ * tooltip, blur validation, and input re-validation only after an error.
+ * The caller provides an `isNameTaken` callback that already encapsulates
+ * any context-specific logic (e.g. excluding the current icon id on edit).
+ */
+function createIconNameField(options: IconNameFieldOptions): {
+	input: HTMLInputElement;
+	isDuplicate: (name: string) => boolean;
+	validate: () => void;
+} {
+	const { container, isNameTaken, initialValue } = options;
+
+	// Name uniqueness is validated as soon as the user leaves the field
+	// (or on submit), so a duplicate never wipes the already-entered data.
+	const nameField = container.createDiv({ cls: 'external-links-icon-name-field' });
+	const nameInput = nameField.createEl('input', { cls: 'external-links-icon-modal-input' });
+	nameInput.type = 'text';
+	nameInput.placeholder = t('Icon name (unique)');
+	if (initialValue !== undefined) nameInput.value = initialValue;
+
+	const nameWarning = nameField.createSpan({ cls: 'external-links-icon-name-warning' });
+	setIcon(nameWarning, 'circle-alert');
+	// Both hover and click show the tooltip above the icon; setTooltip
+	// anchors to the element (unlike the aria-label global handler,
+	// which follows the cursor below it).
+	setTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
+	nameWarning.addEventListener('click', (evt) => {
+		evt.stopPropagation();
+		displayTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
+	});
+
+	const setNameError = (hasError: boolean) => {
+		nameInput.toggleClass('external-links-icon-invalid', hasError);
+		nameWarning.toggleClass('visible', hasError);
+	};
+	const isDuplicate = (name: string) => name.length > 0 && Boolean(isNameTaken?.(name));
+	const validate = () => setNameError(isDuplicate(nameInput.value.trim()));
+	nameInput.addEventListener('blur', validate);
+	// Re-validate while typing only after an error was shown, so the
+	// indicator clears the moment the name becomes unique.
+	nameInput.addEventListener('input', () => {
+		if (nameInput.hasClass('external-links-icon-invalid')) validate();
+	});
+
+	return { input: nameInput, isDuplicate, validate };
+}
+
 export class NewIconModal extends Modal {
 	onSubmit: (data: NewIconData) => void | Promise<void>;
 	private _isNameTaken?: (name: string) => boolean;
@@ -219,34 +273,9 @@ export class NewIconModal extends Modal {
 
 		contentEl.createEl('h3', { text: t('Add new icon') });
 
-		// Name uniqueness is validated as soon as the user leaves the field
-		// (or on submit), so a duplicate never wipes the already-entered data.
-		const nameField = contentEl.createDiv({ cls: 'external-links-icon-name-field' });
-		const nameInput = nameField.createEl('input', { cls: 'external-links-icon-modal-input' });
-		nameInput.placeholder = t('Icon name (unique)');
-		nameInput.type = 'text';
-		const nameWarning = nameField.createSpan({ cls: 'external-links-icon-name-warning' });
-		setIcon(nameWarning, 'circle-alert');
-		// Both hover and click show the tooltip above the icon; setTooltip
-		// anchors to the element (unlike the aria-label global handler,
-		// which follows the cursor below it).
-		setTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
-		nameWarning.addEventListener('click', (evt) => {
-			evt.stopPropagation();
-			displayTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
-		});
-
-		const setNameError = (hasError: boolean) => {
-			nameInput.toggleClass('external-links-icon-invalid', hasError);
-			nameWarning.toggleClass('visible', hasError);
-		};
-		const isDuplicate = (name: string) => name.length > 0 && Boolean(this._isNameTaken?.(name));
-		const validateName = () => setNameError(isDuplicate(nameInput.value.trim()));
-		nameInput.addEventListener('blur', validateName);
-		// Re-validate while typing only after an error was shown, so the
-		// indicator clears the moment the name becomes unique.
-		nameInput.addEventListener('input', () => {
-			if (nameInput.hasClass('external-links-icon-invalid')) validateName();
+		const { input: nameInput, isDuplicate, validate: validateName } = createIconNameField({
+			container: contentEl,
+			isNameTaken: this._isNameTaken,
 		});
 
 		const isUrl = this._defaultLinkType === 'url';
@@ -367,29 +396,10 @@ export class EditIconModal extends Modal {
 
 		contentEl.createEl('h3', { text: t('Edit icon') });
 
-		// Name editing field
-		const nameField = contentEl.createDiv({ cls: 'external-links-icon-name-field' });
-		const nameInput = nameField.createEl('input', { cls: 'external-links-icon-modal-input' });
-		nameInput.type = 'text';
-		nameInput.placeholder = t('Icon name (unique)');
-		nameInput.value = this.icon.name ?? this.icon.id;
-		const nameWarning = nameField.createSpan({ cls: 'external-links-icon-name-warning' });
-		setIcon(nameWarning, 'circle-alert');
-		setTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
-		nameWarning.addEventListener('click', (evt) => {
-			evt.stopPropagation();
-			displayTooltip(nameWarning, t('Icon name already exists'), { placement: 'top' });
-		});
-
-		const setNameError = (hasError: boolean) => {
-			nameInput.toggleClass('external-links-icon-invalid', hasError);
-			nameWarning.toggleClass('visible', hasError);
-		};
-		const isDuplicate = (name: string) => name.length > 0 && Boolean(this._isNameTaken?.(name));
-		const validateName = () => setNameError(isDuplicate(nameInput.value.trim()));
-		nameInput.addEventListener('blur', validateName);
-		nameInput.addEventListener('input', () => {
-			if (nameInput.hasClass('external-links-icon-invalid')) validateName();
+		const { input: nameInput, isDuplicate, validate: validateName } = createIconNameField({
+			container: contentEl,
+			isNameTaken: this._isNameTaken,
+			initialValue: this.icon.name ?? this.icon.id,
 		});
 
 		// Domain editing for URL type
